@@ -90,7 +90,7 @@ export const themes: ThemeEntry[] = [
     color: "#ffffff",
     opacity: 100,
     palette: {
-      base: "#262A2A",
+      base: "#151515",
       surface: "#1a1a1a",
       ink: "#ececec",
       muted: "#9a9a9a",
@@ -152,8 +152,30 @@ export const themes: ThemeEntry[] = [
   },
 ];
 
-/** Theme shown to visitors who haven't picked one. */
-const DEFAULT_THEME_NAME = "After Hours";
+/**
+ * Themes visitors can actually get. The header has a plain light/dark toggle,
+ * so only these two are switched on; the image themes above stay defined and
+ * can be re-enabled by adding their names here (and bringing back a picker —
+ * ThemeSwitcher.astro still has the full menu).
+ */
+export const DARK_THEME_NAME = "Dark";
+export const LIGHT_THEME_NAME = "Paper";
+const ENABLED_THEME_NAMES: string[] = [DARK_THEME_NAME, LIGHT_THEME_NAME];
+
+export const DARK_THEME_INDEX = themes.findIndex((t) => t.name === DARK_THEME_NAME);
+export const LIGHT_THEME_INDEX = themes.findIndex((t) => t.name === LIGHT_THEME_NAME);
+
+/** Indexes of the enabled themes; a stored choice outside this list is ignored. */
+export const ENABLED_THEME_INDEXES: number[] = themes
+  .map((theme, index) => (ENABLED_THEME_NAMES.includes(theme.name ?? "") ? index : -1))
+  .filter((index) => index >= 0);
+
+/**
+ * Fallback only — used for the server-rendered markup and where the system
+ * preference can't be read. Visitors who haven't used the toggle get the
+ * theme matching their system's light/dark setting (see systemThemeIndex).
+ */
+const DEFAULT_THEME_NAME = DARK_THEME_NAME;
 
 export const DEFAULT_THEME_INDEX = Math.max(
   0,
@@ -181,15 +203,25 @@ export function themeLabel(theme: ThemeEntry): string {
 
 export const THEME_STORAGE_KEY = "theme";
 
+/** The theme matching the visitor's system light/dark setting. */
+export function systemThemeIndex(): number {
+  try {
+    return window.matchMedia("(prefers-color-scheme: light)").matches
+      ? LIGHT_THEME_INDEX
+      : DARK_THEME_INDEX;
+  } catch {
+    return DEFAULT_THEME_INDEX;
+  }
+}
+
+/** The visitor's saved choice, or the system's setting if they never chose. */
 export function getStoredThemeIndex(): number {
   try {
     const raw = localStorage.getItem(THEME_STORAGE_KEY);
-    const index = raw === null ? DEFAULT_THEME_INDEX : Number(raw);
-    return Number.isInteger(index) && index >= 0 && index < themes.length
-      ? index
-      : DEFAULT_THEME_INDEX;
+    const index = raw === null ? -1 : Number(raw);
+    return ENABLED_THEME_INDEXES.includes(index) ? index : systemThemeIndex();
   } catch {
-    return DEFAULT_THEME_INDEX;
+    return systemThemeIndex();
   }
 }
 

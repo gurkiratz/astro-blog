@@ -302,6 +302,31 @@ html.theme-easing
 .pill-neutral {
   color: var(--color-muted);
 }
+/* Topics (AI, Web, Music…): a warm clay instead of grey. */
+.pill-clay {
+  color: #e6a98c;
+}
+[data-theme="light"] .pill-clay {
+  color: #a8502c;
+}
+/* Awards: yellow. The tint is set directly — derived from the text colour
+   it would come out muddy on a light page. */
+.pill-yellow {
+  color: #f6d667;
+}
+[data-theme="light"] .pill-yellow {
+  color: #7a5600;
+}
+[data-theme="light"] .pill-yellow::before {
+  background: #f7d45a88;
+}
+/* "Handmade": the one pill that gets its own voice — italic, with a ✦. */
+.pill-special {
+  color: #c9b0ff;
+  font-family: "PolySans Italic", var(--font-sans);
+  font-style: italic;
+  font-weight: 400;
+}
 [data-theme="light"] .pill-blue {
   color: #3b5cdb;
 }
@@ -310,6 +335,9 @@ html.theme-easing
 }
 [data-theme="light"] .pill-orange {
   color: #b45309;
+}
+[data-theme="light"] .pill-special {
+  color: #6d3fd6;
 }
 [data-theme="light"] .pill-pink {
   color: #be2f6c;

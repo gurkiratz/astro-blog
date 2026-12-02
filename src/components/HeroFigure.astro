@@ -1,0 +1,213 @@
+---
+// The line drawing on the homepage. Hovering (or tapping, or tabbing to) the
+// turban or the swords shows a small hand-written style note about it.
+//
+// The drawing is a transparent image of just the lines, used as a CSS mask
+// over a solid colour — so it takes the theme's ink colour, and a second copy
+// in the accent colour can be revealed over one part at a time.
+//
+// All coordinates below are in the image's own 916×1080 pixel space.
+const W = 916;
+const H = 1080;
+
+const regions = {
+  dumaala: [
+    [387, 110], [400, 55], [450, 25], [525, 28], [570, 65], [580, 120],
+    [568, 195], [540, 175], [480, 165], [430, 175], [408, 192], [392, 160],
+  ],
+  kirpan: [
+    [420, 530], [460, 525], [605, 660], [630, 760], [620, 790], [390, 760],
+    [385, 715], [530, 705], [540, 680], [418, 560],
+  ],
+} as const;
+
+const points = (key: keyof typeof regions) =>
+  regions[key].map(([x, y]) => `${x},${y}`).join(' ');
+const clip = (key: keyof typeof regions) =>
+  `polygon(${regions[key]
+    .map(([x, y]) => `${((x / W) * 100).toFixed(2)}% ${((y / H) * 100).toFixed(2)}%`)
+    .join(', ')})`;
+---
+
+<figure
+  class="hero-figure"
+  aria-label="Line drawing of a Sikh man in a dumaala, with a kirpan at his waist"
+>
+  <div class="ink"></div>
+  <div class="ink ink--accent" data-for="dumaala" style={`clip-path:${clip('dumaala')}`}></div>
+  <div class="ink ink--accent" data-for="kirpan" style={`clip-path:${clip('kirpan')}`}></div>
+
+  <svg viewBox={`0 0 ${W} ${H}`} fill="none" aria-hidden="true">
+    <g class="note-arrow" data-for="dumaala">
+      <path d="M276 82C320 66 366 78 392 112" />
+      <path d="M366 110L394 116L392 86" />
+    </g>
+    <g class="note-arrow" data-for="kirpan">
+      <path d="M136 832C144 764 280 720 384 730" />
+      <path d="M360 712L386 730L360 750" />
+    </g>
+
+    <!-- Invisible targets over each part. -->
+    <polygon
+      class="hit"
+      data-hit="dumaala"
+      tabindex="0"
+      role="button"
+      aria-label="About the dumaala"
+      data-cuelume-press data-cuelume-release
+      points={points('dumaala')}
+    />
+    <polygon
+      class="hit"
+      data-hit="kirpan"
+      tabindex="0"
+      role="button"
+      aria-label="About the kirpan"
+      data-cuelume-press data-cuelume-release
+      points={points('kirpan')}
+    />
+  </svg>
+
+  <figcaption class="note note--dumaala" data-for="dumaala">
+    <span class="note-title">dumaala</span>
+    <span class="note-sub">a Sikh warrior's turban</span>
+  </figcaption>
+  <figcaption class="note note--kirpan" data-for="kirpan">
+    <span class="note-title">kirpan</span>
+    <span class="note-sub">a sword, and an article of faith</span>
+  </figcaption>
+</figure>
+
+<script>
+  // Hover and keyboard focus are handled in CSS. Touch screens have neither,
+  // so a tap on a part pins its note until the next tap elsewhere.
+  document.addEventListener('click', (event) => {
+    const figure = document.querySelector<HTMLElement>('.hero-figure');
+    if (!figure) return;
+    const hit = (event.target as Element).closest<SVGElement>('[data-hit]');
+    const part = hit?.dataset.hit;
+    if (part && figure.dataset.active !== part) figure.dataset.active = part;
+    else delete figure.dataset.active;
+  });
+</script>
+
+<style>
+  .hero-figure {
+    /* Dark themes get a version with the solid shapes (eyes, brows) hollowed
+       into outlines — filled in, they turn into bright blobs on a dark page. */
+    --figure: url('/hero/figure-dark.webp?v=3');
+    position: relative;
+    width: 100%;
+    max-width: 31rem;
+    margin: 0 auto;
+    aspect-ratio: 916 / 1080;
+    animation: hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  :global([data-theme='light']) .hero-figure {
+    --figure: url('/hero/figure.webp?v=3');
+  }
+  @media (max-width: 63.99rem) {
+    .hero-figure {
+      max-width: 21rem;
+    }
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .ink,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .ink {
+    background: var(--color-ink);
+    -webkit-mask: var(--figure) center / 100% 100% no-repeat;
+    mask: var(--figure) center / 100% 100% no-repeat;
+  }
+  .ink--accent {
+    background: var(--color-accent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .hit {
+    fill: transparent;
+    cursor: help;
+    outline: none;
+  }
+
+  /* ── Notes ────────────────────────────────────────────────── */
+  .note-arrow path {
+    stroke: var(--color-accent);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .note {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    line-height: 1.2;
+    pointer-events: none;
+    color: var(--color-accent);
+  }
+  .note-title {
+    font-family: 'PolySans Italic', var(--font-sans);
+    font-style: italic;
+    font-size: 1.15rem;
+    white-space: nowrap;
+  }
+  .note-sub {
+    margin-top: 0.15rem;
+    font-size: 0.7rem;
+    color: var(--color-muted);
+  }
+  /* Each note ends where its arrow starts. */
+  .note--dumaala {
+    right: 70.5%;
+    top: 4.5%;
+    white-space: nowrap;
+  }
+  .note--kirpan {
+    right: 81%;
+    top: 78%;
+    width: 5.2rem;
+  }
+
+  .note,
+  .note-arrow {
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* One rule set per part: hovered, focused, or pinned by a tap. */
+  .hero-figure:has([data-hit='dumaala']:is(:hover, :focus-visible)) [data-for='dumaala'],
+  .hero-figure[data-active='dumaala'] [data-for='dumaala'],
+  .hero-figure:has([data-hit='kirpan']:is(:hover, :focus-visible)) [data-for='kirpan'],
+  .hero-figure[data-active='kirpan'] [data-for='kirpan'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-figure {
+      animation: none;
+    }
+    .note,
+    .note-arrow {
+      transform: none;
+    }
+  }
+</style>

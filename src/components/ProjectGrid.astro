@@ -1,0 +1,718 @@
+---
+// Selected work as a list that runs the full width: name and a line about
+// it on the left, coloured tags and the year at the right edge. No boxes. Hovering a cell floats its cover
+// image beside the cursor; clicking flies that image into the dialog. Selecting a card opens a dialog with the image, the longer
+// story and its links. The dialogs are plain <dialog> elements rendered at
+// build time, so Esc, focus trapping and focus return come from the browser.
+import { ArrowUpRight, X } from '@lucide/astro';
+import { showcase, isVideo, splitDate, tagKind, tagTone } from '../data/showcase';
+
+interface Props {
+  class?: string;
+  /** Show only the first few. */
+  limit?: number;
+}
+const { class: className, limit } = Astro.props;
+
+const projects = (limit ? showcase.slice(0, limit) : showcase).map((p) => {
+  const d = p.date ? splitDate(p.date) : null;
+  return {
+    ...p,
+    dateLabel: d ? [d.month?.slice(0, 3), d.year].filter(Boolean).join(' ') : null,
+    year: d?.year,
+    paragraphs: p.body?.length ? p.body : [p.description],
+  };
+});
+---
+
+<ul class:list={['work', className]}>
+  {
+    projects.map((p) => (
+      <li>
+        <button
+          type="button"
+          class="row"
+          data-cover={p.media && !isVideo(p.media) ? p.media : undefined}
+          data-project-open={p.slug}
+          aria-haspopup="dialog"
+          data-cuelume-press
+          data-cuelume-release
+        >
+          <span class="main">
+            <span class="name">{p.name}</span>
+            <span class="desc">{p.description}</span>
+          </span>
+          <span class="side">
+            {p.tags?.map((tag) => (
+              <span class={`pill pill-${tagTone(tag)}`}>
+                {tagKind(tag) === 'handmade' && '✦ '}
+                {tag}
+                {tagKind(tag) === 'award' && ' ★'}
+              </span>
+            ))}
+            {p.year && <span class="year">{p.year}</span>}
+            <ArrowUpRight class="arrow" size={16} stroke-width={1.75} aria-hidden="true" />
+          </span>
+        </button>
+      </li>
+    ))
+  }
+</ul>
+
+{/* The image that follows the cursor. A popover, so it can sit above the
+    open dialog while it flies into place. */}
+<div class="cursor-preview" data-cursor-preview popover="manual" aria-hidden="true">
+  <div class="cursor-preview__frame"><img alt="" decoding="async" /></div>
+</div>
+
+{
+  projects.map((p) => (
+    <dialog
+      class="project-dialog"
+      id={`project-${p.slug}`}
+      data-project={p.slug}
+      aria-labelledby={`project-${p.slug}-title`}
+    >
+      <div class="sheet">
+        <form method="dialog">
+          <button class="close" aria-label="Close" data-cuelume-press data-cuelume-release>
+            <X size={18} stroke-width={1.75} aria-hidden="true" />
+          </button>
+        </form>
+
+        {p.media && (
+          <div class="media dialog-media">
+            {isVideo(p.media) ? (
+              <video
+                src={p.media}
+                poster={p.poster}
+                aria-label={p.alt ?? p.name}
+                muted
+                loop
+                playsinline
+                controls
+                preload="none"
+              />
+            ) : (
+              <img src={p.media} alt={p.alt ?? ''} loading="lazy" decoding="async" />
+            )}
+          </div>
+        )}
+
+        <div class="dialog-head">
+          <div class="tags">
+            {p.tags?.map((tag) => (
+              <span class={`pill pill-${tagTone(tag)}`}>
+                {tagKind(tag) === 'handmade' && '✦ '}
+                {tag}
+                {tagKind(tag) === 'award' && ' ★'}
+              </span>
+            ))}
+            {p.dateLabel && <span class="year">{p.dateLabel}</span>}
+          </div>
+          {p.links && p.links.length > 0 && (
+            <ul class="links">
+              {p.links.map((l) => {
+                const external = l.href.startsWith('http');
+                return (
+                  <li>
+                    <a
+                      href={l.href}
+                      {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+                    >
+                      {l.label}
+                      <ArrowUpRight size={14} stroke-width={1.75} aria-hidden="true" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <h2 class="dialog-title" id={`project-${p.slug}-title`}>
+          {p.name}
+        </h2>
+        <div class="dialog-body">
+          {p.paragraphs.map((text) => (
+            <p>{text}</p>
+          ))}
+        </div>
+      </div>
+    </dialog>
+  ))
+}
+
+<script>
+  // Listeners live on the document, so they keep working across client-side
+  // navigations without being re-bound.
+  const dialogFor = (slug: string) =>
+    document.querySelector<HTMLDialogElement>(
+      `dialog[data-project="${CSS.escape(slug)}"]`,
+    );
+
+  // The open project is mirrored in the #hash so it can be linked to.
+  const setHash = (hash: string) =>
+    history.replaceState(
+      history.state,
+      '',
+      location.pathname + location.search + hash,
+    );
+
+  function open(slug: string, updateHash = true) {
+    const dialog = dialogFor(slug);
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    if (updateHash) setHash(`#${slug}`);
+  }
+
+  // ── Cursor preview ──────────────────────────────────────────
+  // One floating image trails the pointer while it is over a cell that has
+  // a cover. Only for real mice: touch has no hover to follow.
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const OFFSET = 20; // gap between pointer and image
+  const EDGE = 12; // keep this far inside the viewport
+
+  let targetX = 0;
+  let targetY = 0;
+  let x = 0;
+  let y = 0;
+  let frameId = 0;
+  let showing = false;
+  let flying = false;
+  let hideTimer = 0;
+
+  const previewEl = () =>
+    document.querySelector<HTMLElement>('[data-cursor-preview]');
+
+  function place(preview: HTMLElement, tilt: number) {
+    const frame = preview.firstElementChild as HTMLElement;
+    const px = Math.min(
+      Math.max(x + OFFSET, EDGE),
+      window.innerWidth - frame.offsetWidth - EDGE,
+    );
+    const py = Math.min(
+      Math.max(y + OFFSET, EDGE),
+      window.innerHeight - frame.offsetHeight - EDGE,
+    );
+    preview.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${tilt}deg)`;
+  }
+
+  function follow() {
+    const preview = previewEl();
+    if (!preview || flying) {
+      frameId = 0;
+      return;
+    }
+    // Ease toward the pointer; lean a little into the direction of travel.
+    const dx = targetX - x;
+    x += dx * 0.16;
+    y += (targetY - y) * 0.16;
+    place(preview, Math.max(-5, Math.min(5, dx * 0.05)));
+    frameId = requestAnimationFrame(follow);
+  }
+
+  function showPreview(src: string) {
+    const preview = previewEl();
+    if (!preview) return;
+    const img = preview.querySelector('img')!;
+    if (img.getAttribute('src') !== src) img.src = src;
+    window.clearTimeout(hideTimer);
+    if (!showing) {
+      // Start where the pointer is rather than gliding in from the last spot.
+      x = targetX;
+      y = targetY;
+      try {
+        preview.showPopover();
+      } catch {}
+      place(preview, 0);
+      // Next frame, so the fade-in runs from the hidden styles.
+      requestAnimationFrame(() => preview.setAttribute('data-visible', ''));
+    }
+    showing = true;
+    if (!frameId) frameId = requestAnimationFrame(follow);
+  }
+
+  function hidePreview(immediately = false) {
+    const preview = previewEl();
+    if (!preview || !showing || flying) return;
+    showing = false;
+    preview.removeAttribute('data-visible');
+    const finish = () => {
+      if (showing || flying) return;
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      try {
+        preview.hidePopover();
+      } catch {}
+    };
+    window.clearTimeout(hideTimer);
+    if (immediately) finish();
+    else hideTimer = window.setTimeout(finish, 260);
+  }
+
+  document.addEventListener('pointermove', (event) => {
+    if (!canHover.matches || flying) return;
+    targetX = event.clientX;
+    targetY = event.clientY;
+    const card =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>('[data-cover]')
+        : null;
+    if (card) showPreview(card.dataset.cover!);
+    else hidePreview();
+  });
+  // The pointer isn't moving, but what's under it is.
+  document.addEventListener('scroll', () => hidePreview(), { passive: true });
+  document.addEventListener('pointerleave', () => hidePreview());
+  document.addEventListener('astro:before-swap', () => {
+    showing = false;
+    flying = false;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  });
+
+  // ── Flying the preview into the dialog ──────────────────────
+  // Where an element will sit once the dialog's opening transform has
+  // finished, worked out from where it is now.
+  function settledRect(dialog: HTMLElement, el: Element) {
+    const now = el.getBoundingClientRect();
+    const box = dialog.getBoundingClientRect();
+    const m = new DOMMatrixReadOnly(getComputedStyle(dialog).transform);
+    const scale = m.a || 1;
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    return {
+      left: cx - m.e + (now.left - cx) / scale,
+      top: cy - m.f + (now.top - cy) / scale,
+      width: now.width / scale,
+      height: now.height / scale,
+    };
+  }
+
+  function openWithFlight(slug: string) {
+    const dialog = dialogFor(slug);
+    const preview = previewEl();
+    const media = dialog?.querySelector<HTMLElement>('.dialog-media');
+    if (!dialog || dialog.open || !preview || !media) return open(slug);
+
+    const frame = preview.firstElementChild as HTMLElement;
+    const from = frame.getBoundingClientRect();
+    const fromTransform = preview.style.transform;
+
+    flying = true;
+    window.clearTimeout(hideTimer);
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    open(slug);
+
+    // Re-show so the preview is above the dialog in the top layer.
+    try {
+      preview.hidePopover();
+      preview.showPopover();
+    } catch {}
+    preview.style.transform = fromTransform;
+    media.style.visibility = 'hidden';
+
+    const to = settledRect(dialog, media);
+    const timing: KeyframeAnimationOptions = {
+      duration: 560,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'forwards',
+    };
+    const move = preview.animate(
+      [
+        { transform: fromTransform },
+        { transform: `translate3d(${to.left}px, ${to.top}px, 0) rotate(0deg)` },
+      ],
+      timing,
+    );
+    const grow = frame.animate(
+      [
+        { width: `${from.width}px`, height: `${from.height}px` },
+        { width: `${to.width}px`, height: `${to.height}px` },
+      ],
+      timing,
+    );
+
+    const land = () => {
+      media.style.visibility = '';
+      flying = false;
+      showing = false;
+      preview.removeAttribute('data-visible');
+      try {
+        preview.hidePopover();
+      } catch {}
+      move.cancel();
+      grow.cancel();
+    };
+    move.finished.then(land, land);
+    // Closed mid-flight (Esc): don't leave the image hanging in the air.
+    dialog.addEventListener('close', () => move.cancel(), { once: true });
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    const opener = target.closest<HTMLElement>('[data-project-open]');
+    if (opener) {
+      const slug = opener.dataset.projectOpen!;
+      if (showing && opener.dataset.cover && !reducedMotion.matches) {
+        openWithFlight(slug);
+      } else {
+        hidePreview(true);
+        open(slug);
+      }
+      return;
+    }
+    // The sheet fills the dialog, so a click that lands on the dialog
+    // itself is a click on the backdrop.
+    if (target instanceof HTMLDialogElement && target.dataset.project) {
+      target.close();
+    }
+  });
+
+  // `close` doesn't bubble; capture it instead.
+  document.addEventListener(
+    'close',
+    (event) => {
+      const dialog = event.target as HTMLElement;
+      if (!dialog.dataset?.project) return;
+      dialog.querySelector('video')?.pause();
+      if (location.hash === `#${dialog.dataset.project}`) setHash('');
+    },
+    true,
+  );
+
+  document.addEventListener('astro:page-load', () => {
+    const slug = decodeURIComponent(location.hash.slice(1));
+    if (slug) open(slug, false);
+  });
+</script>
+
+<style>
+  /* ── List of work ─────────────────────────────────────────── */
+  .work {
+    display: flex;
+    flex-direction: column;
+  }
+  .work > li {
+    transition: opacity 0.3s ease;
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 2rem;
+    width: 100%;
+    /* Rows touch, so the pointer never falls into a gap between them. */
+    padding: 0.875rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .row:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .name {
+    color: var(--color-ink);
+  }
+  .desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+    text-wrap: pretty;
+  }
+
+  .side {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .year {
+    margin-left: 0.4rem;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-faint);
+  }
+  /* The arrow takes no room until its row is hovered. */
+  .side :global(.arrow) {
+    flex: none;
+    width: 0;
+    /* Cancels the gap before it, so the year sits flush right at rest. */
+    margin-left: -0.6rem;
+    color: var(--color-muted);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition:
+      width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      margin-left 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Narrow screens: tags and year drop under the text. */
+  @media (max-width: 47.99rem) {
+    .row {
+      flex-direction: column;
+    }
+    .side {
+      flex-wrap: wrap;
+    }
+  }
+
+  /* In the dialog the tags sit in their own row. */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    line-height: 1.5;
+  }
+
+  @media (hover: hover) {
+    /* The hovered row stays; its neighbours step back. */
+    .work:has(.row:hover) > li:not(:has(.row:hover)) {
+      opacity: 0.4;
+    }
+    .row:hover .main {
+      transform: translateX(6px);
+    }
+    .row:hover :global(.arrow),
+    .row:focus-visible :global(.arrow) {
+      width: 16px;
+      margin-left: 0;
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .row:active {
+    opacity: 0.6;
+  }
+
+  /* ── Cursor preview ───────────────────────────────────────── */
+  .cursor-preview {
+    /* Undo the browser's popover box; position comes from the script. */
+    position: fixed;
+    inset: 0 auto auto 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .cursor-preview__frame {
+    width: 17rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--color-rule);
+    box-shadow:
+      0 18px 50px rgb(0 0 0 / 0.35),
+      0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    opacity: 0;
+    scale: 0.86;
+    transform-origin: top left;
+    transition:
+      opacity 0.22s ease,
+      scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cursor-preview[data-visible] .cursor-preview__frame {
+    opacity: 1;
+    scale: 1;
+  }
+  .cursor-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Image at the top of the dialog. */
+  .media {
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--color-rule);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+  .media :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── Dialog ───────────────────────────────────────────────── */
+  .project-dialog {
+    width: min(42rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--color-rule);
+    border-radius: 10px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.45);
+
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition:
+      opacity 0.2s ease,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  .project-dialog[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .project-dialog[open] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
+  .project-dialog::backdrop {
+    background: color-mix(in srgb, var(--color-base) 65%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition:
+      opacity 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  .project-dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .project-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .sheet {
+    position: relative;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    padding-top: 3.25rem;
+  }
+
+  .close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .close:hover {
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+
+  .dialog-media {
+    aspect-ratio: 3 / 2;
+  }
+
+  .dialog-head .year {
+    margin-left: 0;
+  }
+  .dialog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.4rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .dialog-title {
+    margin-top: 0.6rem;
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .dialog-body {
+    margin-top: 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+  .dialog-body p + p {
+    margin-top: 0.8rem;
+  }
+  .dialog-body p {
+    text-wrap: pretty;
+  }
+
+  /* The page behind shouldn't scroll while a project is open. */
+  :global(html:has(.project-dialog[open])) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-dialog,
+    .project-dialog[open] {
+      transform: none;
+    }
+    @starting-style {
+      .project-dialog[open] {
+        transform: none;
+      }
+    }
+    .main,
+    .side :global(.arrow) {
+      transition: opacity 0.2s ease;
+      transform: none !important;    }
+  }
+</style>

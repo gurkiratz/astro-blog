@@ -1,0 +1,81 @@
+---
+// One button that flips between the dark and light themes. It shows where a
+// press will take you: a sun while the page is dark, a moon while it's light.
+// Dispatches the same "themechange" event the old picker did, so
+// ThemeBootstrap stores and applies the choice.
+import { Moon, Sun } from '@lucide/astro';
+import { DARK_THEME_INDEX, LIGHT_THEME_INDEX } from '../theme.config';
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle-button
+  data-dark-index={DARK_THEME_INDEX}
+  data-light-index={LIGHT_THEME_INDEX}
+  aria-label="Switch between light and dark"
+  title="Switch between light and dark"
+  data-cuelume-press
+  data-cuelume-release
+>
+  <Sun class="theme-toggle__sun" size={18} stroke-width={1.75} aria-hidden="true" />
+  <Moon class="theme-toggle__moon" size={18} stroke-width={1.75} aria-hidden="true" />
+</button>
+
+<script>
+  // Delegated from the document so it survives client-side navigations.
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>(
+      '[data-theme-toggle-button]',
+    );
+    if (!button) return;
+    const isLight = document.documentElement.dataset.theme === 'light';
+    const next = Number(isLight ? button.dataset.darkIndex : button.dataset.lightIndex);
+    window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    /* Generous hit area around the small icon, without shifting layout. */
+    padding: 0.5rem;
+    margin: -0.5rem;
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .theme-toggle :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.25s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Dark page: show the sun. Light page: show the moon. */
+  .theme-toggle :global(.theme-toggle__moon),
+  :global([data-theme='light']) .theme-toggle :global(.theme-toggle__sun) {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+  :global([data-theme='light']) .theme-toggle :global(.theme-toggle__moon) {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: hover) {
+    .theme-toggle:hover {
+      color: var(--color-accent);
+    }
+  }
+  .theme-toggle:active {
+    opacity: 0.55;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle :global(svg) {
+      transition: opacity 0.15s ease;
+      transform: none !important;
+    }
+  }
+</style>

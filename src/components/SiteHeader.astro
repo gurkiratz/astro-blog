@@ -1,25 +1,29 @@
 ---
+// Name on the left, navigation and the light/dark toggle on the right, with a hairline
+// under the whole bar. On narrow screens the navigation drops to its own row.
 import { site } from '../site.config';
-import ThemeSwitcher from './ThemeSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
 ---
 
-<header class="relative">
-  <ThemeSwitcher />
-  <a
-    href="/"
-    class="text-ink font-semibold md:font-bold text-lg md:text-xl no-underline hover:no-underline hover:text-ink"
-  >
-    <span class="text-accent">{site.prompt}</span>
-    {site.name}
-  </a>
-  {
-    site.tagline ? (
-      <p class="mt-0.5 text-faint" style="font-size:0.9rem">
-        {site.tagline}
-      </p>
-    ) : null
-  }
-  <nav class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+<header class="site-header">
+  <div class="brand">
+    <a
+      href="/"
+      class="text-ink font-semibold text-lg md:text-xl no-underline hover:no-underline hover:text-ink"
+    >
+      <span class="text-accent">{site.prompt}</span>
+      {site.name}
+    </a>
+    {
+      site.tagline ? (
+        <p class="mt-0.5 text-faint" style="font-size:0.9rem">
+          {site.tagline}
+        </p>
+      ) : null
+    }
+  </div>
+
+  <nav class="links" aria-label="Main">
     {
       site.nav.map((item) => {
         const current =
@@ -34,6 +38,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
               current ? 'text-ink' : 'text-muted',
             ]}
             aria-current={current ? 'page' : undefined}
+            data-cuelume-press data-cuelume-release
           >
             {item.label}
           </a>
@@ -41,4 +46,36 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
       })
     }
   </nav>
+
+  <ThemeToggle />
 </header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-ink) 14%, transparent);
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: 0.95rem;
+  }
+  /* Narrow screens: name and toggle share the first row, navigation takes
+     the second. */
+  @media (max-width: 47.99rem) {
+    .links {
+      order: 3;
+      width: 100%;
+      gap: 0.25rem 1.1rem;
+    }
+  }
+</style>

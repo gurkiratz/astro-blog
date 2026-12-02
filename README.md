@@ -141,3 +141,6 @@ workflow also has **Run workflow** for a manual rebuild.
 - photo gallery + `photos.` subdomain
 - `/guestbook` + "tell me something" (Cloudflare Workers + KV)
 - custom 404, light/dark toggle
+
+## Inspiration for projects page
+https://www.antran.dev

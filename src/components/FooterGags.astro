@@ -1,0 +1,570 @@
+---
+// Three more footer doodles — a rubber duck and a bug, a snail, a toaster —
+// built on one shared button, bubble and script. SiteFooter rotates between
+// these, the cat and fish (FooterDoodle) and the UFO (FooterUfo).
+//
+// Each scene declares how long its gag runs and when the line is "said";
+// the keyframes below are written against those same durations.
+const scenes = {
+  duck: {
+    label: 'Poke the rubber duck',
+    ms: 2200,
+    sayAt: 500,
+    startSound: 'chime',
+    endSound: '',
+    lines: [
+      'have you tried explaining it to me?',
+      "quack. that's the whole fix",
+      'it works on my pond',
+      "the bug says it's a feature",
+      'rubber duck, senior engineer',
+    ],
+  },
+  snail: {
+    label: 'Poke the snail',
+    ms: 2800,
+    sayAt: 1900,
+    startSound: 'page',
+    endSound: '',
+    lines: [
+      '0 to 0.03 in four seconds',
+      'new personal best',
+      'still faster than npm install',
+      'shipped on time, for once',
+      'the shell is load-bearing',
+    ],
+  },
+  toast: {
+    label: 'Poke the toaster',
+    ms: 2400,
+    sayAt: 1850,
+    startSound: 'press',
+    endSound: 'ready',
+    lines: [
+      'pushed straight to prod',
+      'served hot, no cache',
+      'burnt. as intended',
+      'bread-first search complete',
+      "it's a feature, not a crumb",
+    ],
+  },
+} as const;
+
+const attrs = (key: keyof typeof scenes) => {
+  const s = scenes[key];
+  return {
+    class: `gag gag--${key}`,
+    type: 'button' as const,
+    'data-gag': key,
+    'data-footer-doodle-item': '',
+    'data-ms': s.ms,
+    'data-say-at': s.sayAt,
+    'data-start-sound': s.startSound,
+    'data-end-sound': s.endSound,
+    'data-lines': JSON.stringify(s.lines),
+    'aria-label': s.label,
+  };
+};
+
+const svg = {
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': 1.5,
+  'stroke-linecap': 'round' as const,
+  'stroke-linejoin': 'round' as const,
+};
+---
+
+<!-- Rubber duck debugging: the duck quacks, the bug faints. -->
+<button {...attrs('duck')}>
+  <span class="gag__bubble" data-gag-bubble aria-live="polite"></span>
+  <svg class="gag__art" viewBox="0 0 60 26" width="60" height="26" aria-hidden="true" {...svg}>
+    <g class="duck">
+      <circle cx="22" cy="8" r="5.5" />
+      <path class="duck-beak" d="M27 6.6l5 1.6l-5 2" />
+      <circle cx="23.6" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
+      <path d="M17.4 11.6C10 11 4 13 3 17.2C2.2 21.4 6 24 12 24H22C28 24 31 20.4 30 16.4C29.6 14.6 28.4 13.4 26.4 12.6" />
+      <path d="M3 17.2L1 13" />
+      <path d="M11 17.4q5 4 10 0" />
+    </g>
+    <g class="bug">
+      <ellipse cx="50" cy="17.5" rx="4.5" ry="5.5" />
+      <path d="M50 12v11" />
+      <path d="M45.8 15.4l-3-1.6M45.5 18.4h-3.3M46 21.4l-2.8 1.8M54.2 15.4l3-1.6M54.5 18.4h3.3M54 21.4l2.8 1.8" />
+      <path d="M48.6 12.2l-1.6-2.6M51.4 12.2l1.6-2.6" />
+    </g>
+  </svg>
+</button>
+
+<!-- A snail with one burst of speed in it. -->
+<button {...attrs('snail')}>
+  <span class="gag__bubble" data-gag-bubble aria-live="polite"></span>
+  <svg class="gag__art" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true" {...svg}>
+    <g class="speed">
+      <path d="M1 9h7M3 14h8M1 19h6" />
+    </g>
+    <g class="snail">
+      <circle cx="22" cy="13" r="8" />
+      <path d="M22 17a4 4 0 1 1 4-4a2.4 2.4 0 1 1-2.4-2.4" />
+      <path d="M11 22h24c3 0 5-2 5-5v-2.5" />
+      <path d="M11 22q-2.4 0-2.6-1.4" />
+      <path d="M40 14.6l1.6-5M37 15.4l-1-5" />
+      <circle cx="41.8" cy="8.6" r="1" fill="currentColor" stroke="none" />
+      <circle cx="35.8" cy="9.4" r="1" fill="currentColor" stroke="none" />
+    </g>
+  </svg>
+</button>
+
+<!-- A toaster with too much spring. -->
+<button {...attrs('toast')}>
+  <span class="gag__bubble" data-gag-bubble aria-live="polite"></span>
+  <svg class="gag__art" viewBox="0 0 42 32" width="42" height="32" aria-hidden="true" {...svg}>
+    <g class="toast">
+      <path d="M14 13V8.5C14 6.6 15.6 5 17.4 5h6.2C25.4 5 27 6.6 27 8.5V13" />
+      <path d="M18.4 9.2h4.2" />
+    </g>
+    <g class="toaster">
+      <rect x="6" y="13" width="29" height="15" rx="4" />
+      <path d="M11 28v2.4M30 28v2.4" />
+      <path class="toaster-lever" d="M35 18.5h3.4M38.4 17v3" />
+      <path d="M11 19.5h4" />
+    </g>
+  </svg>
+</button>
+
+<style>
+  .gag {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+    font: inherit;
+    line-height: 0;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .gag:hover,
+  .gag:focus-visible {
+    color: var(--color-accent);
+  }
+  .gag:focus-visible {
+    border-radius: 3px;
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+  .gag__art {
+    display: block;
+    overflow: visible;
+  }
+  .gag__art g {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  /* ── Duck ─────────────────────────────────────────────────── */
+  .duck {
+    animation: duck-bob 3s ease-in-out infinite;
+  }
+  .bug {
+    animation: bug-scuttle 2.2s ease-in-out infinite;
+  }
+  .gag--duck.is-playing .duck {
+    animation: duck-quack 2200ms ease-in-out both;
+  }
+  .gag--duck.is-playing .bug {
+    transform-origin: center;
+    animation: bug-faint 2200ms ease-in-out both;
+  }
+  @keyframes duck-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-1px);
+    }
+  }
+  @keyframes bug-scuttle {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(-2px);
+    }
+  }
+  @keyframes duck-quack {
+    0%,
+    100% {
+      transform: none;
+    }
+    /* Wind up, lunge, and two aftershocks. */
+    10% {
+      transform: translateX(-2px) scale(0.96, 1.05);
+    }
+    20% {
+      transform: translateX(5px) scale(1.12, 0.9);
+    }
+    28% {
+      transform: translateX(2px) scale(0.97, 1.04);
+    }
+    36% {
+      transform: translateX(4px) scale(1.06, 0.95);
+    }
+    48% {
+      transform: none;
+    }
+  }
+  @keyframes bug-faint {
+    0%,
+    18% {
+      transform: none;
+    }
+    /* Jumps out of its skin, lands on its back, plays dead, sneaks upright. */
+    28% {
+      transform: translate(3px, -9px) rotate(90deg);
+    }
+    38% {
+      transform: translate(4px, 0) rotate(180deg);
+    }
+    44% {
+      transform: translate(4px, -2px) rotate(180deg);
+    }
+    50%,
+    78% {
+      transform: translate(4px, 0) rotate(180deg);
+    }
+    90% {
+      transform: translate(2px, -4px) rotate(40deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  /* ── Snail ────────────────────────────────────────────────── */
+  .snail {
+    animation: snail-creep 4s ease-in-out infinite;
+  }
+  .speed {
+    opacity: 0;
+  }
+  .gag--snail.is-playing .snail {
+    animation: snail-dash 2800ms linear both;
+  }
+  .gag--snail.is-playing .speed {
+    animation: snail-speed 2800ms linear both;
+  }
+  @keyframes snail-creep {
+    0%,
+    100% {
+      transform: translateX(0) scaleX(1);
+    }
+    50% {
+      transform: translateX(1.5px) scaleX(1.03);
+    }
+  }
+  @keyframes snail-dash {
+    0% {
+      transform: none;
+    }
+    /* Long wind-up, then gone. */
+    22% {
+      transform: translateX(-5px) scale(0.86, 1.1);
+      animation-timing-function: cubic-bezier(0.7, 0, 1, 0.5);
+    }
+    34% {
+      transform: translateX(120px) scale(1.3, 0.85);
+      opacity: 1;
+    }
+    35% {
+      transform: translateX(120px);
+      opacity: 0;
+    }
+    40% {
+      transform: translateX(-60px);
+      opacity: 0;
+    }
+    /* Crawls back in, at snail speed, out of breath. */
+    44% {
+      transform: translateX(-52px);
+      opacity: 1;
+      animation-timing-function: ease-out;
+    }
+    76% {
+      transform: translateX(0);
+    }
+    82% {
+      transform: scale(1.05, 0.94);
+    }
+    88% {
+      transform: scale(0.97, 1.04);
+    }
+    94% {
+      transform: scale(1.04, 0.96);
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes snail-speed {
+    0%,
+    24% {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+    28% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    40%,
+    100% {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+  }
+
+  /* ── Toaster ──────────────────────────────────────────────── */
+  .toast {
+    transform-origin: center;
+    animation: toast-peek 3.4s ease-in-out infinite;
+  }
+  .gag--toast.is-playing .toast {
+    animation: toast-launch 2400ms linear both;
+  }
+  .gag--toast.is-playing .toaster {
+    animation: toaster-kick 2400ms ease-in-out both;
+  }
+  @keyframes toast-peek {
+    0%,
+    100% {
+      transform: translateY(2px);
+    }
+    50% {
+      transform: translateY(0.5px);
+    }
+  }
+  @keyframes toast-launch {
+    0% {
+      transform: translateY(2px);
+    }
+    /* Pushed down, then fired. */
+    14% {
+      transform: translateY(7px);
+      animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+    }
+    40% {
+      transform: translateY(-70px) rotate(300deg);
+      opacity: 1;
+    }
+    44% {
+      transform: translateY(-74px) rotate(340deg);
+      opacity: 0;
+    }
+    58% {
+      transform: translateY(-74px) rotate(700deg);
+      opacity: 0;
+    }
+    60% {
+      transform: translateY(-70px) rotate(710deg);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    78% {
+      transform: translateY(5px) rotate(720deg);
+      animation-timing-function: ease-out;
+    }
+    86% {
+      transform: translateY(-3px) rotate(720deg);
+    }
+    100% {
+      transform: translateY(2px) rotate(720deg);
+      opacity: 1;
+    }
+  }
+  @keyframes toaster-kick {
+    0%,
+    10%,
+    100% {
+      transform: none;
+    }
+    14% {
+      transform: scale(1.06, 0.9);
+    }
+    20% {
+      transform: scale(0.95, 1.1);
+    }
+    28% {
+      transform: none;
+    }
+    78% {
+      transform: scale(1.07, 0.9);
+    }
+    86% {
+      transform: scale(0.98, 1.03);
+    }
+  }
+
+  /* ── Speech bubble ────────────────────────────────────────── */
+  .gag__bubble {
+    position: absolute;
+    left: -0.25rem;
+    bottom: calc(100% + 0.65rem);
+    padding: 0.1rem 0.6rem 0.05rem 0.6rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 8px 8px 8px 0;
+    color: var(--color-ink);
+    line-height: 0.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .gag__bubble.is-showing {
+    animation: gag-bubble var(--gag-bubble-ms, 1400ms) ease both;
+  }
+  @keyframes gag-bubble {
+    0%,
+    82% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gag__art g,
+    .gag.is-playing .gag__art g {
+      animation: none !important;
+    }
+    .gag__bubble.is-showing {
+      animation: gag-bubble-fade 2800ms ease both;
+    }
+    @keyframes gag-bubble-fade {
+      0% {
+        opacity: 0;
+      }
+      12%,
+      85% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .gag__bubble {
+      max-width: 80vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+</style>
+
+<!-- Global: the character spans are injected by client JS and never get
+     Astro's scoped attribute, so their rules must live outside the scope. -->
+<style is:global>
+  .gag__char {
+    display: inline-block;
+    white-space: pre;
+    line-height: 1.25;
+    opacity: 0;
+  }
+  .gag__bubble.is-showing .gag__char {
+    animation: gag-char-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes gag-char-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em) scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gag__bubble.is-showing .gag__char {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { play, type SoundName } from 'cuelume';
+
+  const CHAR_STAGGER_MS = 30;
+
+  function initializeGags() {
+    document.querySelectorAll<HTMLElement>('[data-gag]').forEach((gag) => {
+      if (gag.dataset.ready === 'true') return;
+
+      const bubble = gag.querySelector<HTMLElement>('[data-gag-bubble]');
+      const lines = JSON.parse(gag.dataset.lines ?? '[]') as string[];
+      if (!bubble || lines.length === 0) return;
+      gag.dataset.ready = 'true';
+
+      const ms = Number(gag.dataset.ms);
+      const sayAt = Number(gag.dataset.sayAt);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      // Start somewhere random so the first line isn't always the same.
+      let lineIndex = Math.floor(Math.random() * lines.length);
+      let busy = false;
+
+      const say = (text: string) => {
+        bubble.replaceChildren(
+          ...[...text].map((char, i) => {
+            const span = document.createElement('span');
+            span.className = 'gag__char';
+            span.textContent = char;
+            span.style.animationDelay = `${i * CHAR_STAGGER_MS}ms`;
+            return span;
+          }),
+        );
+        bubble.style.setProperty(
+          '--gag-bubble-ms',
+          `${2600 + text.length * CHAR_STAGGER_MS}ms`,
+        );
+        bubble.classList.remove('is-showing');
+        void bubble.offsetWidth;
+        bubble.classList.add('is-showing');
+      };
+
+      gag.addEventListener('click', () => {
+        if (busy) return;
+        const text = lines[lineIndex];
+        lineIndex = (lineIndex + 1) % lines.length;
+        if (gag.dataset.startSound) play(gag.dataset.startSound as SoundName);
+
+        if (reducedMotion.matches) {
+          say(text);
+          return;
+        }
+
+        busy = true;
+        gag.classList.add('is-playing');
+        window.setTimeout(() => {
+          if (gag.dataset.endSound) play(gag.dataset.endSound as SoundName);
+          say(text);
+        }, sayAt);
+        window.setTimeout(() => {
+          gag.classList.remove('is-playing');
+          busy = false;
+        }, ms + 100);
+      });
+    });
+  }
+
+  initializeGags();
+  document.addEventListener('astro:page-load', initializeGags);
+</script>

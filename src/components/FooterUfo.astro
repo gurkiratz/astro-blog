@@ -1,0 +1,468 @@
+---
+// A tiny UFO hovering over a cow. Poke it and the cow gets borrowed for a
+// moment, then dropped back with a comment. Sibling of FooterDoodle (the cat
+// and fish); SiteFooter picks which one is shown.
+const messages = [
+  'moo?',
+  'returned, slightly used',
+  'they only wanted directions',
+  'scanned for bugs. found three',
+  'the cow has seen things',
+  'abduction is a strong word',
+  'no cows were harmed. emotionally? unclear',
+];
+---
+
+<button
+  class="ufo-doodle"
+  type="button"
+  data-ufo-doodle
+  data-footer-doodle-item
+  data-messages={JSON.stringify(messages)}
+  aria-label="Poke the UFO and the cow"
+>
+  <span class="ufo-doodle__bubble" data-ufo-message aria-live="polite"></span>
+  <span class="ufo-doodle__scene" aria-hidden="true">
+    <span class="ufo-doodle__beam"></span>
+    <span class="ufo-doodle__ship">
+      <svg
+        viewBox="0 0 32 16"
+        width="32"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M10.5 6.6C10.5 3.6 13 1.5 16 1.5S21.5 3.6 21.5 6.6" />
+        <ellipse cx="16" cy="9.2" rx="13" ry="3.7" />
+        <circle class="ufo-doodle__light" cx="9" cy="9.8" r="0.9" fill="currentColor" stroke="none" />
+        <circle class="ufo-doodle__light" cx="16" cy="10.8" r="0.9" fill="currentColor" stroke="none" />
+        <circle class="ufo-doodle__light" cx="23" cy="9.8" r="0.9" fill="currentColor" stroke="none" />
+      </svg>
+    </span>
+    <span class="ufo-doodle__cow">
+      <svg
+        viewBox="0 0 32 22"
+        width="32"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <g class="ufo-doodle__cow-head">
+          <rect x="2.5" y="6" width="7" height="7" rx="2.8" />
+          <path d="M3.9 6.3L2.6 4.2" />
+          <path d="M8.1 6.3L9.4 4.2" />
+          <circle cx="5" cy="8.8" r="0.75" fill="currentColor" stroke="none" />
+          <path d="M4.2 11h3.4" />
+        </g>
+        <rect x="10.5" y="7.5" width="16.5" height="9" rx="3.5" />
+        <path d="M16.5 7.6c.3 2.2 2.4 3.1 4.4 2.4c1.2-.5 1.7-1.4 1.5-2.4" />
+        <path d="M13 16.5v4" />
+        <path d="M16 16.5v4" />
+        <path d="M21.5 16.5v4" />
+        <path d="M24.5 16.5v4" />
+        <path class="ufo-doodle__cow-tail" d="M27 10c2 .5 2.7 2.4 2.1 4.6" />
+      </svg>
+    </span>
+  </span>
+</button>
+
+<style>
+  .ufo-doodle {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+    font: inherit;
+    line-height: 0;
+    cursor: pointer;
+  }
+  .ufo-doodle:hover,
+  .ufo-doodle:focus-visible {
+    color: var(--color-accent);
+  }
+  .ufo-doodle:focus-visible {
+    border-radius: 3px;
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* The cow sets the size; ship and beam hang above it without taking
+     up room in the footer row. */
+  .ufo-doodle__scene {
+    position: relative;
+    display: inline-flex;
+    line-height: 0;
+  }
+  .ufo-doodle__ship {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 9px);
+    animation: ufo-hover 4.2s ease-in-out infinite;
+  }
+  .ufo-doodle__light {
+    animation: ufo-blink 1.8s steps(1) infinite;
+  }
+  .ufo-doodle__light:nth-of-type(2) {
+    animation-delay: 0.6s;
+  }
+  .ufo-doodle__light:nth-of-type(3) {
+    animation-delay: 1.2s;
+  }
+
+  .ufo-doodle__beam {
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: -12px;
+    bottom: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, currentColor 70%, transparent),
+      color-mix(in srgb, currentColor 18%, transparent)
+    );
+    clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ufo-doodle__cow {
+    display: inline-flex;
+    transform-origin: center;
+  }
+  .ufo-doodle__cow-head {
+    animation: cow-chew 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: right center;
+  }
+  .ufo-doodle__cow-tail {
+    animation: cow-tail 2.8s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: left top;
+  }
+
+  /* ── The gag: beam on, cow goes up, ship legs it, cow comes back ── */
+  .ufo-doodle.is-abducting .ufo-doodle__beam {
+    animation: ufo-beam 3000ms ease both;
+  }
+  .ufo-doodle.is-abducting .ufo-doodle__cow {
+    animation: cow-abducted 3000ms ease-in-out both;
+  }
+  .ufo-doodle.is-abducting .ufo-doodle__ship {
+    animation: ufo-getaway 3000ms ease-in-out both;
+  }
+  .ufo-doodle.is-abducting .ufo-doodle__cow-head,
+  .ufo-doodle.is-abducting .ufo-doodle__cow-tail {
+    animation-duration: 0.35s;
+  }
+
+  @keyframes ufo-beam {
+    0% {
+      opacity: 0;
+    }
+    8%,
+    36% {
+      opacity: 1;
+    }
+    44%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cow-abducted {
+    0%,
+    8% {
+      transform: none;
+      opacity: 1;
+    }
+    /* A confused wobble before lift-off. */
+    14% {
+      transform: translateY(-2px) rotate(-6deg);
+    }
+    20% {
+      transform: translateY(-4px) rotate(6deg);
+    }
+    38% {
+      transform: translateY(-22px) rotate(200deg) scale(0.35);
+      opacity: 1;
+    }
+    42% {
+      transform: translateY(-25px) rotate(260deg) scale(0.1);
+      opacity: 0;
+    }
+    /* Gone. Then dropped from a height. */
+    78% {
+      transform: translateY(-46px) rotate(-12deg);
+      opacity: 0;
+    }
+    80% {
+      transform: translateY(-40px) rotate(-12deg);
+      opacity: 1;
+    }
+    89% {
+      transform: translateY(0) scale(1.14, 0.8);
+    }
+    94% {
+      transform: translateY(-3px) scale(0.96, 1.05);
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes ufo-getaway {
+    0%,
+    38% {
+      transform: none;
+    }
+    /* Gulp. */
+    44% {
+      transform: scale(1.12, 0.88);
+    }
+    48% {
+      transform: rotate(-8deg);
+    }
+    52% {
+      transform: rotate(8deg);
+    }
+    /* Leaves in a hurry, comes back like nothing happened. */
+    66% {
+      transform: translate(70px, -34px) rotate(24deg) scale(0.4);
+      opacity: 0;
+    }
+    67% {
+      transform: translate(-60px, -10px) scale(0.6);
+      opacity: 0;
+    }
+    74% {
+      opacity: 1;
+    }
+    84%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes ufo-hover {
+    0%,
+    100% {
+      transform: translate(-2px, 0);
+    }
+    50% {
+      transform: translate(2px, -2px);
+    }
+  }
+  @keyframes ufo-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes cow-chew {
+    0%,
+    60%,
+    100% {
+      transform: none;
+    }
+    70%,
+    90% {
+      transform: translateY(0.6px) rotate(-3deg);
+    }
+    80% {
+      transform: translateY(-0.3px) rotate(1deg);
+    }
+  }
+  @keyframes cow-tail {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    40% {
+      transform: rotate(-14deg);
+    }
+    60% {
+      transform: rotate(8deg);
+    }
+  }
+
+  /* ── Speech bubble (sits above the ship) ─────────────────────── */
+  .ufo-doodle__bubble {
+    position: absolute;
+    right: -0.25rem;
+    bottom: calc(100% + 2.1rem);
+    padding: 0.1rem 0.3rem 0.05rem 0.6rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: 8px 8px 8px 0;
+    color: var(--color-ink);
+    line-height: 0.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ufo-doodle__bubble.is-showing {
+    animation: ufo-bubble var(--ufo-bubble-ms, 1400ms) ease both;
+  }
+  @keyframes ufo-bubble {
+    0%,
+    82% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ufo-doodle__ship,
+    .ufo-doodle__light,
+    .ufo-doodle__cow-head,
+    .ufo-doodle__cow-tail,
+    .ufo-doodle.is-abducting .ufo-doodle__beam,
+    .ufo-doodle.is-abducting .ufo-doodle__cow,
+    .ufo-doodle.is-abducting .ufo-doodle__ship {
+      animation: none;
+    }
+    .ufo-doodle__bubble.is-showing {
+      animation: ufo-bubble-fade 2800ms ease both;
+    }
+    @keyframes ufo-bubble-fade {
+      0% {
+        opacity: 0;
+      }
+      12%,
+      85% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .ufo-doodle__bubble {
+      right: auto;
+      left: -0.25rem;
+      max-width: 80vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+</style>
+
+<!-- Global: the character spans are injected by client JS and never get
+     Astro's scoped attribute, so their rules must live outside the scope. -->
+<style is:global>
+  .ufo-doodle__char {
+    display: inline-block;
+    white-space: pre;
+    line-height: 1.25;
+    opacity: 0;
+  }
+  .ufo-doodle__bubble.is-showing .ufo-doodle__char {
+    animation: ufo-char-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes ufo-char-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em) scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ufo-doodle__bubble.is-showing .ufo-doodle__char {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { play } from 'cuelume';
+
+  const ABDUCT_MS = 3000;
+  // The cow lands at 89% of the animation; the comment arrives with it.
+  const LANDING_MS = ABDUCT_MS * 0.89;
+  const CHAR_STAGGER_MS = 30;
+
+  function initializeUfoDoodles() {
+    document.querySelectorAll<HTMLElement>('[data-ufo-doodle]').forEach((doodle) => {
+      if (doodle.dataset.ready === 'true') return;
+
+      const bubble = doodle.querySelector<HTMLElement>('[data-ufo-message]');
+      const messages = JSON.parse(doodle.dataset.messages ?? '[]') as string[];
+      if (!bubble || messages.length === 0) return;
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let messageIndex = 0;
+      let busy = false;
+      doodle.dataset.ready = 'true';
+
+      const say = (text: string) => {
+        bubble.replaceChildren(
+          ...[...text].map((char, i) => {
+            const span = document.createElement('span');
+            span.className = 'ufo-doodle__char';
+            span.textContent = char;
+            span.style.animationDelay = `${i * CHAR_STAGGER_MS}ms`;
+            return span;
+          }),
+        );
+        bubble.style.setProperty(
+          '--ufo-bubble-ms',
+          `${2600 + text.length * CHAR_STAGGER_MS}ms`,
+        );
+        bubble.classList.remove('is-showing');
+        void bubble.offsetWidth;
+        bubble.classList.add('is-showing');
+      };
+
+      doodle.addEventListener('click', () => {
+        if (busy) return;
+        const text = messages[messageIndex];
+        messageIndex = (messageIndex + 1) % messages.length;
+
+        if (reducedMotion.matches) {
+          play('sparkle');
+          say(text);
+          return;
+        }
+
+        busy = true;
+        play('sparkle');
+        doodle.classList.add('is-abducting');
+        window.setTimeout(() => {
+          play('droplet');
+          say(text);
+        }, LANDING_MS);
+        window.setTimeout(() => {
+          doodle.classList.remove('is-abducting');
+          busy = false;
+        }, ABDUCT_MS + 100);
+      });
+    });
+  }
+
+  initializeUfoDoodles();
+  document.addEventListener('astro:page-load', initializeUfoDoodles);
+</script>
