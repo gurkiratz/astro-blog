@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import VscoGallery from '../components/VscoGallery';
+
+// vsco.co blocks framing, and a cross-origin iframe of vsco.site can't be
+// restyled. So instead, at build time, read the photo list out of the
+// vsco.site portfolio HTML and render it as our own masonry grid. New VSCO
+// posts appear on the next deploy. If VSCO changes their markup and nothing
+// parses, the page falls back to a plain link.
+const SITE = 'https://gurkirat.vsco.site/';
+const PROFILE = 'https://vsco.co/gurkiratz/gallery';
+
+type Photo = { src: string; width: number; height: number };
+
+async function getPhotos(): Promise<Photo[]> {
+  try {
+    const res = await fetch(SITE, { headers: { 'user-agent': 'Mozilla/5.0' } });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const seen = new Set<string>();
+    const photos: Photo[] = [];
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+      const src = tag.match(/\bsrc="(https:\/\/im\.vsco\.co\/[^"?]+)/)?.[1];
+      const width = Number(tag.match(/\bwidth="(\d+)"/)?.[1]);
+      const height = Number(tag.match(/\bheight="(\d+)"/)?.[1]);
+      if (!src || !width || !height || seen.has(src)) continue;
+      seen.add(src);
+      photos.push({ src, width, height });
+    }
+    return photos;
+  } catch {
+    return [];
+  }
+}
+
+// Use the bare URL: it serves the full original (≤2048px). VSCO's ?w= resizes
+// are unreliable — it shrinks them further based on the browser's request,
+// so grid images came back ~500px tall and looked soft on retina screens.
+const photos = await getPhotos();
+---
+
+<Base title="Photography" description="Photos from my VSCO" wide>
+  <h1 class="text-ink font-medium" style="font-size:1.1rem">
+    <span class="text-faint" data-marker></span> Photography
+  </h1>
+  <p class="mt-2 text-muted" style="font-size:0.9rem">
+    Recent photos from my <a href={PROFILE}>VSCO</a>.
+  </p>
+
+  {
+    photos.length > 0 ? (
+      <div class="mt-6">
+        <VscoGallery photos={photos} client:load />
+      </div>
+    ) : (
+      <p class="mt-6">
+        Couldn't load the photos right now. <a href={PROFILE}>See them on VSCO</a>.
+      </p>
+    )
+  }
+</Base>

@@ -68,7 +68,7 @@ export const site = {
     // { label: "About", href: "/about" },
     { label: "Projects", href: "/projects" },
     { label: "Writing", href: "/writing" },
-    { label: "Photography", href: "/photos" },
+    { label: "Photography", href: "/photography" },
     // {
     //   label: "Resume",
     //   href: "https://gurkiratz.github.io/resume-manager/resumes/Resume_Gurkirat_Singh.pdf",

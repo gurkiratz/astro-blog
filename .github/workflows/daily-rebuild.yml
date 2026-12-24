@@ -1,5 +1,5 @@
-# Rebuild production once a day so /photos picks up Cloudinary uploads
-# without a commit. Vercel already builds on git push; this only hits a
+# Rebuild production once a day so /photography picks up new VSCO posts and
+# /photos-old picks up Cloudinary uploads, without a commit. Vercel already builds on git push; this only hits a
 # Deploy Hook for the same branch.
 #
 # One-time setup:

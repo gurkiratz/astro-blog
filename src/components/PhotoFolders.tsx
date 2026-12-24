@@ -93,7 +93,7 @@ export default function PhotoFolders({ albums }: Props) {
   );
 
   const open = useCallback((slug: string) => {
-    navigate(`/photos/${slug}/`);
+    navigate(`/photos-old/${slug}/`);
   }, []);
 
   const handlePointerDown = (

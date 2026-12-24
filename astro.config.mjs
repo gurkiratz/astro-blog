@@ -27,9 +27,11 @@ export default defineConfig({
   // dev server without colliding with 4321.
   server: { port: Number(process.env.PORT) || 4321 },
 
-  // The old local-photo gallery lived at /photography
+  // /photography is now the VSCO gallery. The Cloudinary albums moved from
+  // /photos to /photos-old; keep old album links working.
   redirects: {
-    "/photography": "/photos",
+    "/photos": "/photography",
+    "/photos/[album]": "/photos-old/[album]",
   },
 
   vite: {
