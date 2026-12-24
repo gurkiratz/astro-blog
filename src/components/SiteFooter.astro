@@ -30,7 +30,7 @@ const updatedLabel = latestDate
   transition:persist="site-footer"
 >
   <div
-    class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-8"
+    class="footer-row mb-3 flex flex-wrap items-center gap-x-3 gap-y-8"
     data-local-time
     data-timezone={site.timezone}
   >
@@ -96,6 +96,25 @@ const updatedLabel = latestDate
     place-items: center;
     color: var(--color-muted);
     text-decoration: none;
+  }
+  /* Phones: the icons wrap onto their own line. Pull them back to the left
+     edge under the time instead of leaving them stranded on the right, close
+     up the gap, and give each icon a thumb-sized tap target. The negative
+     margin cancels the first target's padding so the glyphs still line up
+     with the text above. */
+  @media (max-width: 40rem) {
+    .footer-row {
+      row-gap: 0.75rem;
+    }
+    .footer-links {
+      flex-basis: 100%;
+      margin-left: -0.7rem;
+      gap: 0;
+    }
+    .footer-links a {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
   }
   @media (hover: hover) {
     .footer-links a:hover {
