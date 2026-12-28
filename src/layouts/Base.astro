@@ -76,7 +76,7 @@ const railClass = bleed ? `mx-auto w-full ${measure} ${insetX}` : null;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -113,16 +113,15 @@ const railClass = bleed ? `mx-auto w-full ${measure} ${insetX}` : null;
     }
     <meta name="generator" content={Astro.generator} />
     <ThemeBootstrap />
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
   </head>
   <body style={`--marker: '${site.marker}'`}>
     <ThemeBackground />
 
     <div
-      class="pointer-events-none fixed inset-0 bg-base transition-[opacity,background-color] duration-500 ease-out"
+      class="pointer-events-none fixed inset-0 bg-base"
       style={`opacity: var(--scrim-opacity, ${themeOpacityFraction(defaultTheme)})`}
       transition:persist="site-background-scrim"
-      data-theme-easing-exempt
     >
     </div>
     <div class="edge-top" aria-hidden="true" transition:persist="edge-top"></div>

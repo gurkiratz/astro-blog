@@ -69,6 +69,7 @@ const themeCatalog = themes.map((theme) => ({
       var theme = themeCatalog[activeIndex];
       var element = document.documentElement;
       var root = element.style;
+      element.classList.add('theme-switching');
 
       for (var property in theme.styles) {
         var value = theme.styles[property];
@@ -79,14 +80,17 @@ const themeCatalog = themes.map((theme) => ({
       root.setProperty('color-scheme', theme.scheme);
       element.dataset.theme = theme.scheme;
       element.dataset.themeIndex = String(activeIndex);
+
+      // Settle the new colors while transitions are off, so the switch is
+      // instant (see .theme-switching in global.css).
+      void element.offsetHeight;
+      element.classList.remove('theme-switching');
     }
 
     applyTheme(activeIndex);
 
     if (Reflect.get(window, '__themeBootstrapInitialized')) return;
     Reflect.set(window, '__themeBootstrapInitialized', true);
-
-    var easingTimer = 0;
 
     window.addEventListener('themechange', function (event) {
       var index = validIndex(event.detail);
@@ -95,16 +99,7 @@ const themeCatalog = themes.map((theme) => ({
       } catch (error) {
         // The in-memory selection still applies when storage is unavailable.
       }
-      // Ease the palette swap (see .theme-easing in global.css). Color fades
-      // are non-vestibular, so this intentionally ignores reduced motion —
-      // an abrupt dark↔light brightness jump is the harsher experience.
-      var element = document.documentElement;
-      element.classList.add('theme-easing');
       applyTheme(index);
-      window.clearTimeout(easingTimer);
-      easingTimer = window.setTimeout(function () {
-        element.classList.remove('theme-easing');
-      }, 400);
     });
 
     // Until the visitor uses the toggle, keep following the system if it
@@ -112,13 +107,7 @@ const themeCatalog = themes.map((theme) => ({
     if (systemLight && systemLight.addEventListener) {
       systemLight.addEventListener('change', function () {
         if (storedChoice() !== null) return;
-        var element = document.documentElement;
-        element.classList.add('theme-easing');
         applyTheme(systemIndex());
-        window.clearTimeout(easingTimer);
-        easingTimer = window.setTimeout(function () {
-          element.classList.remove('theme-easing');
-        }, 400);
       });
     }
 

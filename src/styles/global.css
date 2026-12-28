@@ -98,43 +98,14 @@
   }
 }
 
-/* ── Motion ────────────────────────────────────────────────────
-   Page content settles in with a gentle rise — an ease-out curve that
-   starts fast (responsive) and lands softly, like a critically damped
-   spring. Runs on first paint and again on every client-side
-   navigation, since <main> is a fresh node each swap.               */
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-main {
-  animation: page-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  /* Reduced motion still gets feedback — a cross-fade, not a slide. */
-  @keyframes page-enter {
-    from {
-      opacity: 0;
-      transform: none;
-    }
-  }
-}
-
-/* ── Theme easing ──────────────────────────────────────────────
-   Applied by ThemeBootstrap for ~400ms around a theme switch so the
-   palette glides instead of hard-cutting — abrupt dark↔light jumps
-   are jarring (and worse with reduced motion, so this always runs;
-   color cross-fades are non-vestibular). Elements that own their own
-   transition (theme menu, background scrim) opt out via
-   data-theme-easing-exempt.                                      */
-html.theme-easing,
-html.theme-easing
-  body
-  *:not([data-theme-easing-exempt]):not([data-theme-easing-exempt] *) {
-  transition: color 0.35s ease, background-color 0.35s ease,
-    border-color 0.35s ease, fill 0.35s ease, stroke 0.35s ease;
+/* ── Theme switch ──────────────────────────────────────────────
+   Set by ThemeBootstrap only while it swaps the palette, so hover
+   transitions don't turn the switch into a fade.                  */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 /* Section marker glyph — driven by --marker (set from site.config.ts via the
@@ -456,7 +427,6 @@ html.theme-easing
   content: "";
   position: absolute;
   inset: 0;
-  transition: background-color 0.35s ease;
 }
 .edge-top::after {
   background: var(--edge-top-background, var(--color-base));

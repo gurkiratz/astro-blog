@@ -31,15 +31,6 @@ import Canvas from '../components/Canvas';
     display: flex;
     flex-direction: column;
     min-height: 0;
-    /* The site's page-enter rise would move the canvas out from under
-       tldraw's measurements on mount. Fade only. */
-    animation-name: canvas-enter;
-  }
-
-  @keyframes canvas-enter {
-    from {
-      opacity: 0;
-    }
   }
 
   .canvas-surface {

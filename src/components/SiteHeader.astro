@@ -24,6 +24,7 @@ const { sidebar = false } = Astro.props;
         alt=""
         width="48"
         height="48"
+        transition:persist="site-photo"
         onerror="this.onerror=null;this.src='/me.jpg'"
       />
       <span><span class="text-accent">{site.prompt}</span>{site.name}</span>

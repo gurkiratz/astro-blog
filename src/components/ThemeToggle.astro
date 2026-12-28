@@ -50,19 +50,14 @@ import { DARK_THEME_INDEX, LIGHT_THEME_INDEX } from '../theme.config';
   }
   .theme-toggle :global(svg) {
     grid-area: 1 / 1;
-    transition:
-      opacity 0.25s ease,
-      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   /* Dark page: show the sun. Light page: show the moon. */
   .theme-toggle :global(.theme-toggle__moon),
   :global([data-theme='light']) .theme-toggle :global(.theme-toggle__sun) {
     opacity: 0;
-    transform: rotate(-60deg) scale(0.6);
   }
   :global([data-theme='light']) .theme-toggle :global(.theme-toggle__moon) {
     opacity: 1;
-    transform: none;
   }
   @media (hover: hover) {
     .theme-toggle:hover {
@@ -71,11 +66,5 @@ import { DARK_THEME_INDEX, LIGHT_THEME_INDEX } from '../theme.config';
   }
   .theme-toggle:active {
     opacity: 0.55;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .theme-toggle :global(svg) {
-      transition: opacity 0.15s ease;
-      transform: none !important;
-    }
   }
 </style>

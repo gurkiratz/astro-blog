@@ -30,9 +30,8 @@
 
     const prose = document.querySelector<HTMLElement>('.prose');
     const bar = document.querySelector<HTMLElement>('[data-link-status]');
-    // The bar starts inside <main>, which uses a transform for the page-enter
-    // animation — that makes position:fixed stick to the article instead of
-    // the viewport. Park it on body so it can slide up over the screen.
+    // Park the bar on body so position:fixed is always relative to the
+    // viewport and it can slide up over the screen.
     if (!prose || !bar) {
       document.querySelectorAll('[data-link-status]').forEach((el) => el.remove());
       return;
