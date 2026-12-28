@@ -29,6 +29,14 @@ export const site = {
   /** Shown big at the top + used in the <title> tag. */
   name: "Gurkirat Singh",
 
+  /** Photo beside your name, shown in a circle. `position` picks the part of
+      the photo to centre on (CSS object-position). public/me.jpg is shown if
+      it fails to load. */
+  photo: {
+    src: "https://im.vsco.co/aws-us-west-2/132404/276061937/69dfb3ed07c3bb9d001dfc4a/vsco_041526.jpg?w=384",
+    position: "50% 50%",
+  },
+
   /** What you do. Goes in the homepage <title> and the structured data
       search engines read, so it's what "gurkirat software engineer" matches. */
   role: "Software Engineer",

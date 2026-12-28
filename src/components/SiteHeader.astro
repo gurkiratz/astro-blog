@@ -15,10 +15,18 @@ const { sidebar = false } = Astro.props;
   <div class="brand">
     <a
       href="/"
-      class="text-ink text-xl md:text-2xl no-underline hover:no-underline hover:text-ink"
+      class="name text-ink text-xl no-underline hover:no-underline hover:text-ink"
     >
-      <span class="text-accent">{site.prompt}</span>
-      {site.name}
+      <img
+        class="photo"
+        src={site.photo.src}
+        style={`object-position: ${site.photo.position}`}
+        alt=""
+        width="48"
+        height="48"
+        onerror="this.onerror=null;this.src='/me.jpg'"
+      />
+      <span><span class="text-accent">{site.prompt}</span>{site.name}</span>
     </a>
     {
       site.tagline ? (
@@ -66,6 +74,20 @@ const { sidebar = false } = Astro.props;
   .brand {
     margin-right: auto;
   }
+  .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .photo {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
   .links {
     display: flex;
     flex-wrap: wrap;
@@ -87,7 +109,7 @@ const { sidebar = false } = Astro.props;
       flex-wrap: nowrap;
       align-items: flex-start;
       gap: 1.25rem;
-      width: 11rem;
+      width: 12.5rem;
     }
     .sidebar .links {
       flex-direction: column;
