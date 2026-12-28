@@ -1,15 +1,21 @@
 ---
-// Name on the left, navigation and the light/dark toggle on the right, with a hairline
-// under the whole bar. On narrow screens the navigation drops to its own row.
+// Name, navigation and the light/dark toggle. A column beside the content on
+// most pages (`sidebar`); a bar above it on /canvas and on narrow screens,
+// where the navigation drops to its own row.
 import { site } from '../site.config';
 import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  sidebar?: boolean;
+}
+const { sidebar = false } = Astro.props;
 ---
 
-<header class="site-header">
+<header class:list={['site-header', { sidebar }]}>
   <div class="brand">
     <a
       href="/"
-      class="text-ink font-semibold text-lg md:text-xl no-underline hover:no-underline hover:text-ink"
+      class="text-ink text-xl md:text-2xl no-underline hover:no-underline hover:text-ink"
     >
       <span class="text-accent">{site.prompt}</span>
       {site.name}
@@ -34,7 +40,7 @@ import ThemeToggle from './ThemeToggle.astro';
           <a
             href={item.href}
             class:list={[
-              'no-underline hover:text-accent',
+              'nav-link hover:text-ink',
               current ? 'text-ink' : 'text-muted',
             ]}
             aria-current={current ? 'page' : undefined}
@@ -56,9 +62,6 @@ import ThemeToggle from './ThemeToggle.astro';
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.75rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--color-ink) 14%, transparent);
   }
   .brand {
     margin-right: auto;
@@ -68,6 +71,28 @@ import ThemeToggle from './ThemeToggle.astro';
     flex-wrap: wrap;
     gap: 0.25rem 1.5rem;
     font-size: 0.95rem;
+  }
+  .nav-link {
+    text-decoration: none;
+  }
+  .nav-link[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-highlight);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+  @media (min-width: 48rem) {
+    .sidebar {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: 1.25rem;
+      width: 11rem;
+    }
+    .sidebar .links {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
   }
   /* Narrow screens: name and toggle share the first row, navigation takes
      the second. */

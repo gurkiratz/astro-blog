@@ -1,0 +1,16 @@
+---
+import { getCollection, render } from 'astro:content';
+import Misc from '../layouts/Misc.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('misc', ({ data }) => !data.draft);
+  return pages.map((page) => ({ params: { misc: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Misc {...page.data}>
+  <Content />
+</Misc>

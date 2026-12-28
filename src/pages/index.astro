@@ -1,11 +1,7 @@
 ---
-import { Bug, Code, Coffee } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import Timer from '../components/Timer';
-import HeroFigure from '../components/HeroFigure.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import WritingPostList from '../components/WritingPostList.astro';
-import WorkHistory from '../components/WorkHistory.astro';
 import { getCollection } from 'astro:content';
 import { site } from '../site.config';
 
@@ -13,117 +9,65 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 5);
 
-const yearMs = 1000 * 60 * 60 * 24 * 365.25;
-const age = Math.floor((Date.now() - new Date('2003-07-27').getTime()) / yearMs);
-const yearsCoding = Math.floor(
-  (Date.now() - new Date('2022-07-27').getTime()) / yearMs,
-);
+const email = site.email.replace('mailto:', '');
 ---
 
 <Base>
-  <section class="hero">
-    <HeroFigure />
-    <div class="intro">
-      <p>
-        Hi, I'm Gurkirat! 
-      </p> 
-      <p class="mt-4"> I'm {age} . For the past {yearsCoding} years - or exactly <Timer
-          client:load
-          className="text-emerald-300 opacity-85 in-data-[theme=light]:text-teal-700"
-        /> milliseconds - I've been turning coffee <Coffee
-          class="inline-block h-4 w-4 align-[-0.125em]"
-          size={16}
-          aria-hidden="true"
-        /> into code <Code
-          class="inline-block h-4 w-4 align-[-0.125em]"
-          size={16}
-          aria-hidden="true"
-        />, solving problems <Bug
-          class="inline-block h-4 w-4 align-[-0.125em]"
-          size={16}
-          aria-hidden="true"
-        />, and having fun breaking (and fixing) things!
-      </p>
-
-      <ul class="mt-4 space-y-4">
-        <li>I build <a href="/projects">software</a> to solve my own problems, and participate in <a href="/hackathons">hackathons</a> to solve other people's problems.</li>
-        <!-- <li>Say hi on <a href={site.github}>GitHub</a>, <a href={site.linkedin}>LinkedIn</a>, or <a href={site.email}>Email</a> if you want to talk.</li>-->
-        </ul> 
+  <section class="intro marked">
+    {/* Swap public/me.jpg to change the photo. */}
+    <div class="hello">
+      <img src="/me.jpg" alt="Gurkirat Singh" width="400" height="400" />
+      <p>Hi, I'm Gurkirat.</p>
     </div>
+    <p>
+      I'm a software engineer in Toronto. I work at the <a href="https://theijf.org">Investigative Journalism Foundation</a>, where I turn messy government records into data the public can search. My latest project there is the <a href="/writing/ontario-procurement-project">Ontario procurement pipeline</a>, which covers ten years of tenders and awards and updates every day.
+    </p>
+    <p>
+      Before that I built AI agents and internal tools at <a href="https://www.optrust.com">OPTrust</a>. I'm also finishing a computer science degree at Humber Polytechnic, and in May I won <a href="/work#skills-ontario">gold in Coding at Skills Ontario</a>.
+    </p>
+    <p>
+      Away from the keyboard I play the <a href="/writing/music">jori</a>, take <a href="/photography">photos</a> and ride my <a href="/writing/biking">bike</a>.
+    </p>
+    <p>
+      You can find me on <a href={site.x}>X</a>, <a href={site.bluesky}>Bluesky</a>, <a href={site.github}>GitHub</a> and <a href={site.linkedin}>LinkedIn</a>.
+    </p>
   </section>
 
-  <section class="journey">
-    <div>
-      <h2 class="journey-title">My journey so far</h2>
-      <p class="journey-text">
-        I've spent my internships mostly on <em>web scraping</em> and <em>data pipelines</em>, getting messy public data into a shape people can use. Before that I built <em>AI agents</em> and automation for internal teams. Lately I'm digging deeper into how to make the unreliable parts reliable.
-      </p>
-    </div>
-    <WorkHistory />
+  <section class="mt-12">
+    <h2 class="section-title">Work</h2>
+    <ProjectGrid group="selected" class="mt-2" />
+    <p class="mt-4 marked"><a href="/work">All work →</a></p>
   </section>
 
-  <section class="mt-10">
-    <h2 class="mb-3 text-muted" style="font-size:0.9rem">
-      <span class="text-faint" data-marker></span> Projects
-    </h2>
-    <ProjectGrid />
-    <p class="mt-6"><a href="/projects" class="text-muted">All projects →</a></p>
+  <section class="mt-12">
+    <h2 class="section-title mb-4">Writing</h2>
+    <WritingPostList posts={posts} />
+    <p class="mt-6 marked"><a href="/writing">All posts →</a></p>
   </section>
 
-  <section class="mt-10">
-    <h2 class="mb-3 text-muted" style="font-size:0.9rem">
-      <span class="text-faint" data-marker></span> Recent posts
-    </h2>
-    <WritingPostList posts={posts} showTags />
-    <p class="mt-6"><a href="/writing" class="text-muted">All posts →</a></p>
+  <section class="mt-12 marked" id="contact">
+    <h2 class="section-title mb-3">Contact</h2>
+    <p>The best way to reach me is email: <a href={site.email}>{email}</a>.</p>
   </section>
 </Base>
 
 <style>
-  /* Heading and a few lines on the left, the jobs on the right; stacked on
-     smaller screens. */
-  .journey {
-    display: grid;
-    gap: 1.75rem 3rem;
-    margin-top: 2.5rem;
+  .intro > p + p {
+    margin-top: 1.1em;
   }
-  @media (min-width: 64rem) {
-    .journey {
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-    }
-  }
-  .journey-title {
-    font-size: 1.9rem;
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
-    color: var(--color-ink);
-  }
-  .journey-text {
-    max-width: 26rem;
-    margin-top: 1.1rem;
-    font-size: 0.95rem;
-    line-height: 1.75;
-    color: var(--color-muted);
-  }
-  .journey-text em {
-    font-family: 'PolySans Italic', var(--font-sans);
-    font-style: italic;
-    color: var(--color-ink);
-  }
-
-  /* Drawing on the left, introduction on the right; stacked on smaller
-     screens. */
-  .hero {
-    display: grid;
-    gap: 1.5rem 3rem;
+  .hello {
+    display: flex;
     align-items: center;
-    padding-bottom: 1.5rem;
+    gap: 1.25rem;
+    margin-bottom: 1.4rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
-  @media (min-width: 64rem) {
-    .hero {
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-      padding: 1rem 0 2.5rem;
-    }
+  .hello img {
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 10px;
+    object-fit: cover;
   }
 </style>

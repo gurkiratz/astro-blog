@@ -1,0 +1,68 @@
+---
+// Layout for the one-off pages in src/misc/. Each page picks its own typeface
+// with `font:` in its frontmatter; the header and footer keep the site's. To
+// add a typeface, put the file in public/fonts, declare it below, and add its
+// name to the `font` list in src/content.config.ts.
+import type { CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+
+type Props = CollectionEntry<'misc'>['data'];
+const { title, description, font } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <article class:list={['misc', `misc-${font}`]}>
+    <h1 class="page-title">{title}</h1>
+    <div class="prose mt-6">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style is:global>
+  @font-face {
+    font-family: 'EB Garamond';
+    src: url('/fonts/EBGaramond.woff2') format('woff2');
+    font-weight: 400 800;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'EB Garamond';
+    src: url('/fonts/EBGaramond-Italic.woff2') format('woff2');
+    font-weight: 400 800;
+    font-style: italic;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'VT323';
+    src: url('/fonts/VT323.woff2') format('woff2');
+    font-display: swap;
+  }
+
+  .misc-serif {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+  .misc-serif .page-title {
+    font-size: 2.6rem;
+    font-weight: 500;
+  }
+  .misc-mono {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
+  .misc-terminal {
+    font-family: 'VT323', var(--font-mono);
+    font-size: 1.5rem;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .misc-terminal .page-title {
+    font-size: 2.6rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+</style>

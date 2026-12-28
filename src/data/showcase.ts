@@ -1,4 +1,4 @@
-// Hand-picked projects for the /projects list (and the homepage). Order here is the order
+// Hand-picked projects for the /work list (and the homepage). Order here is the order
 // on the page — this list is curated, not sorted.
 
 export interface ShowcaseLink {
@@ -17,6 +17,11 @@ export interface ShowcaseProject {
   tags?: string[];
   /** "YYYY" or "YYYY-MM". A month adds the month name before the year. */
   date?: string;
+  /**
+   * "selected" is paid, client and long-running work: it leads /work and is
+   * what the homepage shows. "side" is hackathons, competitions and experiments.
+   */
+  group: "selected" | "side";
   /** One or two lines shown on the card. */
   description: string;
   /**
@@ -85,6 +90,7 @@ export function tagTone(tag: string): string {
 export const showcase: ShowcaseProject[] = [
   {
     slug: "ontario-procurement",
+    group: "selected",
     name: "Ontario Procurement Pipeline",
     tags: ["Work", "Data"],
     date: "2026-11",
@@ -104,6 +110,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "human-on-the-podium",
+    group: "side",
     name: "Human on the Podium",
     tags: ["Hackathon", "AI"],
     date: "2026",
@@ -124,6 +131,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "global-sikhs",
+    group: "selected",
     name: "Global Sikhs NGO",
     tags: ["Client", "Web"],
     date: "2026",
@@ -137,6 +145,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "skills-ontario",
+    group: "side",
     name: "Skills Ontario",
     tags: ["Competition", "Gold medal"],
     date: "2026-05",
@@ -160,6 +169,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "kirtan-sewa-player",
+    group: "selected",
     name: "Kirtan Sewa Player",
     tags: ["Personal", "Music"],
     date: "2026",
@@ -174,6 +184,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "crowdfund",
+    group: "side",
     name: "Crowdfund",
     tags: ["Hackathon", "Winner"],
     date: "2024",
@@ -195,6 +206,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "6ix-city-immigration",
+    group: "selected",
     name: "6ix City Immigration",
     tags: ["Client", "Web"],
     date: "2024",
@@ -208,6 +220,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "repo360",
+    group: "side",
     name: "Repo360",
     tags: ["Hackathon", "AI"],
     date: "2025",
@@ -221,6 +234,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: "ios-world-clock",
+    group: "side",
     name: "iOS World Clock",
     tags: ["Handmade"],
     date: "2023",

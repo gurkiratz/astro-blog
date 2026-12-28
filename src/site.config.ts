@@ -66,14 +66,14 @@ export const site = {
   nav: [
     { label: "Home", href: "/" },
     // { label: "About", href: "/about" },
-    { label: "Projects", href: "/projects" },
+    { label: "Work", href: "/work" },
     { label: "Writing", href: "/writing" },
     { label: "Photography", href: "/photography" },
     // {
     //   label: "Resume",
     //   href: "https://gurkiratz.github.io/resume-manager/resumes/Resume_Gurkirat_Singh.pdf",
     // },
-    { label: "More", href: "/slashpages" },
+    { label: "Misc", href: "/misc" },
   ] satisfies NavItem[],
 
   // Social media links

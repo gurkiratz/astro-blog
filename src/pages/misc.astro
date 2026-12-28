@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+// Everything in src/misc/ is listed automatically. These are the standalone
+// pages and evergreen posts that belong here too.
+const pages = [
+  { title: "What I'm doing now", href: '/now' },
+  { title: 'Things I use', href: '/writing/uses' },
+  { title: 'Hackathons', href: '/hackathons' },
+  { title: 'How I made this site', href: '/writing/how-i-made-this-site' },
+  { title: 'A shared canvas', href: '/canvas' },
+];
+
+const custom = (await getCollection('misc', ({ data }) => !data.draft))
+  .map((page) => ({ title: page.data.title, href: `/${page.id}` }))
+  .sort((a, b) => a.title.localeCompare(b.title));
+---
+
+<Base title="Misc" description="Pages on this site that aren't blog posts.">
+  <h1 class="page-title">Misc</h1>
+  <div class="prose mt-4">
+    <p>Pages that don't fit anywhere else. Some of them have their own look.</p>
+    <ul>
+      {[...custom, ...pages].map((page) => (
+        <li><a href={page.href}>{page.title}</a></li>
+      ))}
+    </ul>
+  </div>
+</Base>

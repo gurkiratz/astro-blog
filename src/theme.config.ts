@@ -96,7 +96,6 @@ export const themes: ThemeEntry[] = [
       muted: "#9a9a9a",
       faint: "#6e6e6e",
       rule: "#262626",
-      link: "#e08a94",
       selection: "#F7CF7B",
     },
   },
@@ -112,7 +111,6 @@ export const themes: ThemeEntry[] = [
       muted: "#6f6b63",
       faint: "#a3a099",
       rule: "#e2d8c4",
-      link: "#9c3d4a",
       // Darker tag/inline-code colors so they stay readable on light.
       "tag-teal": "#0f766e",
       "tag-amber": "#b45309",

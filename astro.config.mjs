@@ -30,6 +30,8 @@ export default defineConfig({
   // /photography is now the VSCO gallery. The Cloudinary albums moved from
   // /photos to /photos-old; keep old album links working.
   redirects: {
+    "/projects": "/work",
+    "/slashpages": "/misc",
     "/photos": "/photography",
     "/photos/[album]": "/photos-old/[album]",
   },

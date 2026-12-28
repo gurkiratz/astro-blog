@@ -5,16 +5,16 @@
 // story and its links. The dialogs are plain <dialog> elements rendered at
 // build time, so Esc, focus trapping and focus return come from the browser.
 import { ArrowUpRight, X } from '@lucide/astro';
-import { showcase, isVideo, splitDate, tagKind, tagTone } from '../data/showcase';
+import { showcase, isVideo, splitDate, tagKind, tagTone, type ShowcaseProject } from '../data/showcase';
 
 interface Props {
   class?: string;
-  /** Show only the first few. */
-  limit?: number;
+  /** Which part of the list to show. */
+  group: ShowcaseProject['group'];
 }
-const { class: className, limit } = Astro.props;
+const { class: className, group } = Astro.props;
 
-const projects = (limit ? showcase.slice(0, limit) : showcase).map((p) => {
+const projects = showcase.filter((p) => p.group === group).map((p) => {
   const d = p.date ? splitDate(p.date) : null;
   return {
     ...p,

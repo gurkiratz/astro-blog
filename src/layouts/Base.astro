@@ -12,17 +12,15 @@ interface Props {
   title?: string;
   description?: string;
   /**
-   * Let <main> span the full viewport width instead of the 40rem measure.
-   * The header (and footer, when shown) stay inside the measure, so the page
-   * still reads as part of the site. Used by /canvas.
+   * Let <main> span the full viewport width. The header sits above it as a
+   * bar instead of beside it as a sidebar. Used by /canvas.
    */
   bleed?: boolean;
   /** Set false for pages that own the whole viewport, e.g. /canvas. */
   footer?: boolean;
   /**
-   * Widen the measure from 40rem to 64rem for the whole page — header, main
-   * and footer together, so nothing goes out of alignment. For pages whose
-   * content is images rather than prose, e.g. /photos.
+   * Let the content fill the column beside the sidebar instead of stopping at
+   * a reading measure. For pages of images rather than prose, e.g. /photos.
    */
   wide?: boolean;
   /** Keep this page out of search results, e.g. /404. */
@@ -61,7 +59,7 @@ const person = {
 // rails, so only those stay constrained while <main> runs edge to edge.
 // Written out in full rather than interpolated: Tailwind finds classes by
 // scanning the source for literal strings.
-const measure = wide ? 'max-w-[64rem]' : 'max-w-[64rem]';
+const measure = 'max-w-[64rem]';
 // Padding never drops below the device's safe-area insets (viewport-fit=cover),
 // so text and controls stay clear of the notch, home indicator and rounded corners.
 const insetX =
@@ -70,7 +68,10 @@ const insetY =
   'pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] md:pt-[max(3.5rem,env(safe-area-inset-top))] md:pb-[max(3.5rem,env(safe-area-inset-bottom))]';
 const shellClass = bleed
   ? 'relative z-10 flex min-h-dvh flex-col'
-  : `relative z-10 mx-auto flex min-h-dvh w-full ${measure} flex-col ${insetX} ${insetY}`;
+  : `relative z-10 mx-auto flex min-h-dvh w-full ${measure} flex-col md:flex-row md:gap-12 ${insetX} ${insetY}`;
+const columnClass = bleed
+  ? 'contents'
+  : `flex min-w-0 flex-1 flex-col ${wide ? '' : 'md:max-w-[38rem]'}`;
 const railClass = bleed ? `mx-auto w-full ${measure} ${insetX}` : null;
 ---
 
@@ -139,10 +140,11 @@ const railClass = bleed ? `mx-auto w-full ${measure} ${insetX}` : null;
             'pt-[max(2.5rem,env(safe-area-inset-top))] md:pt-[max(3.5rem,env(safe-area-inset-top))]',
         ]}
       >
-        <SiteHeader />
+        <SiteHeader sidebar={!bleed} />
       </div>
 
-      <main class="mt-9 flex-1">
+      <div class={columnClass}>
+      <main class:list={['mt-9 flex-1', !bleed && 'md:mt-0']}>
         <slot />
       </main>
 
@@ -159,6 +161,7 @@ const railClass = bleed ? `mx-auto w-full ${measure} ${insetX}` : null;
           </div>
         ) : null
       }
+      </div>
     </div>
     <script>
       import { bind } from 'cuelume';

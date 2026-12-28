@@ -23,7 +23,22 @@ const writing = defineCollection({
     draft: z.boolean().default(false),
   }),
 });
+// The /misc collection: one-off pages that aren't blog posts. Drop an .mdx file
+// in src/misc/ and it is published at /<filename> and listed on /misc. It lives
+// outside src/content because sync-content.sh mirrors that folder from the
+// Obsidian vault and would delete it.
+const misc = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/misc" }),
+  schema: z.object({
+    title: z.string(),
+    description: optionalString,
+    /** Typeface for the whole page; see src/layouts/Misc.astro. */
+    font: z.enum(["sans", "serif", "mono", "terminal"]).default("sans"),
+    draft: z.boolean().default(false),
+  }),
+});
+
 // The /photos album
 const albums = defineCollection({ loader: cloudinaryAlbums() });
 
-export const collections = { writing, albums };
+export const collections = { writing, misc, albums };

@@ -24,6 +24,10 @@ npm run preview  # preview the production build locally
 - **`src/site.config.ts`** — name, tagline, nav, social links. Start here.
 - **`src/styles/global.css`** — the design tokens live in the `@theme` block;
   change the colors there to re-skin the whole site.
+- **`src/misc/*.mdx`** — one-off pages. A file here is published at
+  `/<filename>` and listed on `/misc`. Set `title` and `font` (`sans`, `serif`,
+  `mono` or `terminal`) in the frontmatter; add typefaces in
+  `src/layouts/Misc.astro`.
 - **`src/content/writing/*.md`** — your posts. Frontmatter: `title`, `date`,
   `tags`, optional `description`, optional `draft: true`.
 
