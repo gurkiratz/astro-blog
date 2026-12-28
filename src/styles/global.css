@@ -20,7 +20,7 @@
   --color-muted: #8b8576;
   --color-faint: #6c685c;
   --color-accent: #f7c29c;
-  --color-highlight: #f2c500;
+  --color-highlight: #e9bc3f;
   --color-highlight-ink: #171513;
   --color-rule: #2a2620;
   --color-tag-teal: #7fd1b9;
@@ -51,19 +51,18 @@
     text-rendering: optimizeLegibility;
     font-feature-settings: "cv11"; /* single-storey a — softer, less technical */
   }
-  /* Quiet links: same color as the text, low-opacity underline that fills
-     in (and warms to the accent) on hover — instead of accent-everywhere. */
+  /* Links keep the text colour and get a thick, coloured underline. The
+     colour is picked per link by LinkColors.astro. */
   a {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
-    text-underline-offset: 2.5px;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease,
-      opacity 0.25s ease;
+    text-decoration-color: var(--link-color, #10a2f5);
+    text-decoration-thickness: 0.3ex;
+    text-underline-offset: 0.3ex;
+    transition: color 0.15s ease, opacity 0.25s ease;
   }
   a:hover {
     color: var(--color-accent);
-    text-decoration-color: currentColor;
   }
   /* Feedback lives on the press: dim instantly on pointer-down, ease back
      on release. */
@@ -135,26 +134,6 @@ html.theme-switching *::after {
    comfortable measure and rhythm. Tweak freely.                 */
 .prose {
   color: var(--color-ink);
-}
-/* Links in running text: ink-coloured with a yellow underline that fills in
-   behind the words on hover. Yellow is the one colour on the site. .marked
-   opts in anything outside .prose, such as the homepage. */
-.prose a,
-.marked a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--color-highlight);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.3em;
-  transition: background-color 0.15s ease, opacity 0.25s ease;
-}
-@media (hover: hover) {
-  .prose a:hover,
-  .marked a:hover {
-    color: inherit;
-    text-decoration-color: var(--color-highlight);
-    background: color-mix(in srgb, var(--color-highlight) 35%, transparent);
-  }
 }
 .prose a:has(img) {
   text-decoration: none;

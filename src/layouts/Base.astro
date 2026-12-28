@@ -6,6 +6,7 @@ import { defaultTheme, themeOpacityFraction } from '../theme.config';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import ThemeBackground from '../components/ThemeBackground.astro';
+import LinkColors from '../components/LinkColors.astro';
 import ThemeBootstrap from '../components/ThemeBootstrap.astro';
 
 interface Props {
@@ -162,6 +163,7 @@ const railClass = bleed ? `mx-auto w-full ${measure} ${insetX}` : null;
       }
       </div>
     </div>
+    <LinkColors />
     <script>
       import { bind } from 'cuelume';
       import { mountEdgeColors } from '../lib/edge-colors';

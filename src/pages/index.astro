@@ -13,34 +13,31 @@ const email = site.email.replace('mailto:', '');
 ---
 
 <Base>
-  <section class="intro marked">
+  <section class="intro">
     <p>
-      I'm a software engineer in Toronto. I work at the <a href="https://theijf.org">Investigative Journalism Foundation</a>, where I turn messy government records into data the public can search. My latest project there is the <a href="/writing/ontario-procurement-project">Ontario procurement pipeline</a>, which covers ten years of tenders and awards and updates every day.
+      I'm a software engineer in Toronto. When I'm not coding, I play the jori, take photos and ride my bike.
     </p>
     <p>
-      Before that I built AI agents and internal tools at <a href="https://www.optrust.com">OPTrust</a>. I'm also finishing a computer science degree at Humber Polytechnic, and in May I won <a href="/work#skills-ontario">gold in Coding at Skills Ontario</a>.
+      I work at the <a href="https://theijf.org">Investigative Journalism Foundation</a>, where I turn messy government records into data the public can search. I'm also finishing a computer science degree at Humber Polytechnic.
     </p>
     <p>
-      Away from the keyboard I play the <a href="/writing/music">jori</a>, take <a href="/photography">photos</a> and ride my <a href="/writing/biking">bike</a>.
-    </p>
-    <p>
-      You can find me on <a href={site.x}>X</a>, <a href={site.bluesky}>Bluesky</a>, <a href={site.github}>GitHub</a> and <a href={site.linkedin}>LinkedIn</a>.
+      You should read <a href="/writing/ontario-procurement-project">how I collected ten years of Ontario tenders</a>!
     </p>
   </section>
 
   <section class="mt-12">
     <h2 class="section-title">Work</h2>
     <ProjectGrid group="selected" class="mt-2" />
-    <p class="mt-4 marked"><a href="/work">All work →</a></p>
+    <p class="mt-4"><a href="/work">All work →</a></p>
   </section>
 
   <section class="mt-12">
     <h2 class="section-title mb-4">Writing</h2>
     <WritingPostList posts={posts} />
-    <p class="mt-6 marked"><a href="/writing">All posts →</a></p>
+    <p class="mt-6"><a href="/writing">All posts →</a></p>
   </section>
 
-  <section class="mt-12 marked" id="contact">
+  <section class="mt-12" id="contact">
     <h2 class="section-title mb-3">Contact</h2>
     <p>The best way to reach me is email: <a href={site.email}>{email}</a>.</p>
   </section>

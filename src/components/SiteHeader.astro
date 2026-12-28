@@ -96,13 +96,10 @@ const { sidebar = false } = Astro.props;
     font-size: 0.95rem;
   }
   .nav-link {
-    text-decoration: none;
+    text-decoration-line: none;
   }
   .nav-link[aria-current] {
-    text-decoration: underline;
-    text-decoration-color: var(--color-highlight);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.3em;
+    text-decoration-line: underline;
   }
   @media (min-width: 48rem) {
     .sidebar {

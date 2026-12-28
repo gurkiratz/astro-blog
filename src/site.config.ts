@@ -37,6 +37,9 @@ export const site = {
     position: "50% 50%",
   },
 
+  /** Underline colours for links; each link picks one at random. */
+  linkColors: ["#24d05a", "#eb4888", "#10a2f5", "#e9bc3f"],
+
   /** What you do. Goes in the homepage <title> and the structured data
       search engines read, so it's what "gurkirat software engineer" matches. */
   role: "Software Engineer",

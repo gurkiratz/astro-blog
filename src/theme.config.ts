@@ -96,7 +96,7 @@ export const themes: ThemeEntry[] = [
       muted: "#9a9a9a",
       faint: "#6e6e6e",
       rule: "#262626",
-      selection: "#F7CF7B",
+      selection: "#e5ffc3",
     },
   },
   {
@@ -115,7 +115,7 @@ export const themes: ThemeEntry[] = [
       "tag-teal": "#0f766e",
       "tag-amber": "#b45309",
       "tag-pink": "#be185d",
-      selection: "#F7CF7B",
+      selection: "#e5ffc3",
       "selection-fg": "#171513",
     },
   },

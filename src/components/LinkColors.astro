@@ -1,0 +1,29 @@
+---
+// Every link gets a random underline colour, and all of them change when you
+// point at a link or button. Idea and colours from Cassidy Williams' blog
+// (https://github.com/cassidoo/blahg, MIT). Edit the list in site.config.ts.
+import { site } from '../site.config';
+---
+
+<!-- Inline at the end of <body>, so the colours are set before first paint. -->
+<script is:inline define:vars={{ colors: site.linkColors }}>
+  (function () {
+    function recolor() {
+      document.querySelectorAll('a').forEach(function (link) {
+        var color = colors[Math.floor(Math.random() * colors.length)];
+        link.style.setProperty('--link-color', color);
+      });
+    }
+    recolor();
+
+    // Client-side navigation can run this script again; listen only once.
+    if (window.__linkColors) return;
+    window.__linkColors = true;
+    document.addEventListener('astro:after-swap', recolor);
+    document.addEventListener('mouseover', function (event) {
+      var target = event.target.closest('a, button');
+      // Ignore moves between the children of the same link.
+      if (target && !target.contains(event.relatedTarget)) recolor();
+    });
+  })();
+</script>
